@@ -18,11 +18,7 @@ data class Activity(
     val name: String,
     /** How many sessions per week you aim for. 0 = no goal, just something you can plan. */
     val weeklyTarget: Int,
-    /** Sport sessions are checked by the rescheduling rules (Phase 4). */
-    val isSport: Boolean,
-    /** E.g. the long run: may only be planned on Saturday or Sunday (Phase 4). */
-    val weekendOnly: Boolean,
-    /** Reminder time as minutes after midnight (e.g. 18:30 = 1110). Null = no reminder. Used from Phase 2. */
+    /** Reminder time as minutes after midnight (e.g. 18:30 = 1110). Null = no reminder. */
     val reminderMinutes: Int? = null,
     /** Archived activities are hidden, but their past sessions are kept. */
     val archived: Boolean = false,
@@ -66,7 +62,7 @@ data class Session(
     val activityId: Long,
     val date: LocalDate,
     val status: SessionStatus,
-    /** If the session was moved to another day (Phase 4), the day it was originally planned. */
+    /** If the session was moved to another day, the day it was originally planned. */
     val originalDate: LocalDate? = null,
 )
 

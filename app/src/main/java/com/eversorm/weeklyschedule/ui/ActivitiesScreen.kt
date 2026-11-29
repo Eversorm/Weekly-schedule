@@ -2,6 +2,7 @@ package com.eversorm.weeklyschedule.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -49,6 +50,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.eversorm.weeklyschedule.data.Activity
 import com.eversorm.weeklyschedule.data.RoutineRepository
+import com.eversorm.weeklyschedule.domain.formatTime
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -122,7 +124,7 @@ fun ActivitiesScreen(onBack: () -> Unit) {
                 Button(
                     onClick = {
                         editing = ActivityItem(
-                            Activity(name = "", weeklyTarget = 1, isSport = false, weekendOnly = false),
+                            Activity(name = "", weeklyTarget = 1),
                             emptySet(),
                         )
                     },
@@ -161,8 +163,7 @@ private fun ActivityRow(item: ActivityItem, onClick: () -> Unit) {
     val a = item.activity
     val details = listOfNotNull(
         if (a.weeklyTarget > 0) "${a.weeklyTarget}× per week" else "No weekly goal",
-        if (a.isSport) "Sport" else null,
-        if (a.weekendOnly) "Weekend only" else null,
+        a.reminderMinutes?.let { "Reminder ${formatTime(it)}" },
         if (item.typicalDays.isNotEmpty()) {
             "Usually " + item.typicalDays.sorted().joinToString(", ") { it.shortName() }
         } else null,
@@ -191,8 +192,9 @@ private fun EditActivityDialog(
     // Local copies of the fields while editing; saved only when you press "Save".
     var name by remember { mutableStateOf(item.activity.name) }
     var target by remember { mutableIntStateOf(item.activity.weeklyTarget) }
-    var isSport by remember { mutableStateOf(item.activity.isSport) }
-    var weekendOnly by remember { mutableStateOf(item.activity.weekendOnly) }
+    var reminderOn by remember { mutableStateOf(item.activity.reminderMinutes != null) }
+    var reminderMinutes by remember { mutableIntStateOf(item.activity.reminderMinutes ?: (18 * 60)) }
+    var pickingTime by remember { mutableStateOf(false) }
     var days by remember { mutableStateOf(item.typicalDays) }
 
     AlertDialog(
@@ -219,8 +221,23 @@ private fun EditActivityDialog(
                     TextButton(onClick = { if (target < 14) target++ }) { Text("+", style = MaterialTheme.typography.titleLarge) }
                 }
 
-                CheckRow("Sport", isSport) { isSport = it }
-                CheckRow("Weekend only", weekendOnly) { weekendOnly = it }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        CheckRow("Reminder", reminderOn) { reminderOn = it }
+                    }
+                    if (reminderOn) {
+                        TextButton(onClick = { pickingTime = true }) {
+                            Text(formatTime(reminderMinutes), style = MaterialTheme.typography.titleLarge)
+                        }
+                    }
+                }
+                if (reminderOn) {
+                    Text(
+                        "On days when this activity is planned and not done yet.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
 
                 Text("Typical days", style = MaterialTheme.typography.bodyLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -255,8 +272,7 @@ private fun EditActivityDialog(
                         item.activity.copy(
                             name = name.trim(),
                             weeklyTarget = target,
-                            isSport = isSport,
-                            weekendOnly = weekendOnly,
+                            reminderMinutes = if (reminderOn) reminderMinutes else null,
                         ),
                         days,
                     )
@@ -265,6 +281,15 @@ private fun EditActivityDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+
+    if (pickingTime) {
+        TimeDialog(
+            title = "Reminder time",
+            minutes = reminderMinutes,
+            onConfirm = { reminderMinutes = it; pickingTime = false },
+            onDismiss = { pickingTime = false },
+        )
+    }
 }
 
 @Composable

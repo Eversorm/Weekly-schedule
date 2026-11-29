@@ -10,10 +10,10 @@ import java.time.LocalDate
 
 class ProgressTest {
     private val day = LocalDate.of(2026, 11, 25)
-    private val german = Activity(id = 1, name = "German", weeklyTarget = 3, isSport = false, weekendOnly = false)
-    private val climbing = Activity(id = 2, name = "Climbing", weeklyTarget = 1, isSport = true, weekendOnly = false)
-    private val swim = Activity(id = 3, name = "Swim", weeklyTarget = 0, isSport = true, weekendOnly = false)
-    private val old = Activity(id = 4, name = "Old", weeklyTarget = 1, isSport = false, weekendOnly = false, archived = true)
+    private val german = Activity(id = 1, name = "German", weeklyTarget = 3)
+    private val climbing = Activity(id = 2, name = "Climbing", weeklyTarget = 1)
+    private val swim = Activity(id = 3, name = "Swim", weeklyTarget = 0)
+    private val old = Activity(id = 4, name = "Old", weeklyTarget = 1, archived = true)
 
     private fun session(activity: Activity, status: SessionStatus) =
         Session(activityId = activity.id, date = day, status = status)

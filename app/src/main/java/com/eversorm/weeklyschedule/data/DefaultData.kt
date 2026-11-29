@@ -8,19 +8,19 @@ object DefaultData {
 
     val activities = listOf(
         DefaultActivity(
-            Activity(name = "German", weeklyTarget = 3, isSport = false, weekendOnly = false),
+            Activity(name = "German", weeklyTarget = 3),
             setOf(DayOfWeek.MONDAY),
         ),
         DefaultActivity(
-            Activity(name = "Climbing", weeklyTarget = 1, isSport = true, weekendOnly = false),
+            Activity(name = "Climbing", weeklyTarget = 1),
             setOf(DayOfWeek.WEDNESDAY),
         ),
         DefaultActivity(
-            Activity(name = "Easy run", weeklyTarget = 1, isSport = true, weekendOnly = false),
+            Activity(name = "Easy run", weeklyTarget = 1),
             setOf(DayOfWeek.THURSDAY),
         ),
         DefaultActivity(
-            Activity(name = "Long run", weeklyTarget = 1, isSport = true, weekendOnly = true),
+            Activity(name = "Long run", weeklyTarget = 1),
             setOf(DayOfWeek.SUNDAY),
         ),
     )

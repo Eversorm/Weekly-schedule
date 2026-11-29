@@ -13,7 +13,8 @@ import java.io.OutputStream
 import java.time.LocalDate
 
 /*
- * Backup file format. These classes mirror the database tables, with dates written as
+ * Backup file format. (Older files that still contain "isSport"/"weekendOnly" are read fine:
+ * unknown fields are ignored.) These classes mirror the database tables, with dates written as
  * text ("2026-11-25") so the file is readable. "formatVersion" lets future versions of
  * the app still read old backup files.
  */
@@ -32,8 +33,6 @@ data class ActivityJson(
     val id: Long,
     val name: String,
     val weeklyTarget: Int,
-    val isSport: Boolean,
-    val weekendOnly: Boolean,
     val reminderMinutes: Int? = null,
     val archived: Boolean = false,
 )
@@ -50,7 +49,11 @@ data class SessionJson(
     val originalDate: String? = null,
 )
 
-class BackupManager(private val dao: RoutineDao) {
+class BackupManager(
+    private val dao: RoutineDao,
+    /** Called after an import, to refresh the widget and reminders. */
+    private val onImported: suspend () -> Unit,
+) {
 
     private val json = Json {
         prettyPrint = true
@@ -61,7 +64,7 @@ class BackupManager(private val dao: RoutineDao) {
         val file = BackupFile(
             formatVersion = FORMAT_VERSION,
             activities = dao.getAllActivities().map {
-                ActivityJson(it.id, it.name, it.weeklyTarget, it.isSport, it.weekendOnly, it.reminderMinutes, it.archived)
+                ActivityJson(it.id, it.name, it.weeklyTarget, it.reminderMinutes, it.archived)
             },
             typicalWeek = dao.getTemplate().map { TemplateSlotJson(it.activityId, it.dayOfWeek) },
             sessions = dao.getAllSessions().map {
@@ -83,7 +86,7 @@ class BackupManager(private val dao: RoutineDao) {
             "This backup was made by a newer version of the app."
         }
         val activities = file.activities.map {
-            Activity(it.id, it.name, it.weeklyTarget, it.isSport, it.weekendOnly, it.reminderMinutes, it.archived)
+            Activity(it.id, it.name, it.weeklyTarget, it.reminderMinutes, it.archived)
         }
         val ids = activities.map { it.id }.toSet()
         val template = file.typicalWeek
@@ -100,6 +103,7 @@ class BackupManager(private val dao: RoutineDao) {
         }
         val weeks = file.prefilledWeeks.map { InitializedWeek(LocalDate.parse(it)) }
         dao.replaceAll(activities, template, sessions, weeks)
+        onImported()
     }
 
     companion object {

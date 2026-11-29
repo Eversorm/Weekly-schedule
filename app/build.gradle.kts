@@ -85,5 +85,8 @@ dependencies {
 
     implementation(libs.kotlinx.serialization.json)
 
+    implementation(libs.glance.appwidget)   // home screen widget
+    implementation(libs.glance.material3)
+
     testImplementation(libs.junit)
 }

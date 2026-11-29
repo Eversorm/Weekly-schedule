@@ -19,7 +19,8 @@ private val AccentLight = Color(0xFF8CCFE6)
 private val AccentTint = Color(0xFFC4E7F3)
 private val AccentDeep = Color(0xFF004D63)
 
-private val LightColors = lightColorScheme(
+/** Also used by the widget. */
+val AppLightColors = lightColorScheme(
     primary = Accent,
     onPrimary = Color.White,
     primaryContainer = AccentTint,
@@ -32,7 +33,7 @@ private val LightColors = lightColorScheme(
     onSecondaryContainer = Color(0xFF001F29),
 )
 
-private val DarkColors = darkColorScheme(
+val AppDarkColors = darkColorScheme(
     primary = AccentLight,
     onPrimary = Color(0xFF003545),
     primaryContainer = AccentDeep,
@@ -56,7 +57,7 @@ private val AppTypography = Typography().run {
 @Composable
 fun WeeklyScheduleTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = if (isSystemInDarkTheme()) AppDarkColors else AppLightColors,
         typography = AppTypography,
         content = content,
     )

@@ -3,22 +3,30 @@
 A small personal Android app to plan and track a weekly routine (German, climbing, running, …).
 Free, offline, no account, no ads. All data stays on the phone; backups are JSON files you export yourself.
 
-**Status: Phase 1** — activities with weekly targets, done tracking, weekly screen, export/import.
-Coming next: Phase 2 notifications, Phase 3 home screen widget, Phase 4 skip & reschedule suggestions.
+All four phases are in: weekly goals and tracking, notifications, home screen widget, skip & move.
 
 ---
 
 ## How to use it
 
-- **Main screen (week):** goals at the top (`done / target` for each activity), then Monday → Sunday.
+- **Main screen (week):** goals at the top (`done / target` for each activity), then a 7-day calendar.
+  - Each day shows a mark per session: ● done, ○ planned, – skipped. Tap a day to see its sessions below.
   - Tap a session to mark it done (tap again to undo).
   - `+1` next to a goal = "I did this today": marks today's planned session done, or records an extra one.
-  - `+` next to a day adds a session of any activity. `×` removes a session.
+  - `Add` adds a session of any activity to the selected day.
+  - `⋮` on a session: **Skip or move…** proposes the remaining days of the week; pick one, or "Just skip"
+    (stays on its day as skipped). No rules: every remaining day is offered. **Plan again** undoes a skip.
   - Arrows at the top move between weeks.
-- **Activities** (list icon, top right): add/edit activities, their weekly target, and their *typical days*.
-  Every new week is pre-filled once from the typical days, the first time you open that week.
+  - When all goals of the week are reached, a congratulations popup appears (once per week).
+- **Activities** (list icon, top right): name, weekly target, reminder time, *typical days*.
+  Every new week is pre-filled once from the typical days, the first time it is opened (or the widget/a reminder needs it).
   Archiving an activity hides it but keeps its history.
-- **Settings** (gear icon): export a backup file / import one (replaces all data).
+- **Settings** (gear icon): "still missing this week" notification (Friday and Saturday times), backup export/import.
+- **Notifications:**
+  - Session reminder: at the activity's reminder time, only on days when it is planned and not yet done.
+  - "Still missing this week": Friday and Saturday at the chosen times, listing what is left. Not sent if everything is done.
+- **Widget:** long-press the home screen → Widgets → Weekly Schedule. Shows goals and today's sessions;
+  tap a session to mark it done / not done, tap "This week" to open the app.
 
 ---
 
@@ -64,12 +72,14 @@ They run automatically in every GitHub build. In Android Studio: right-click `ap
 
 ## Permissions
 
-| Phase | Permission | Why |
+| Permission | Why | Asked? |
 |---|---|---|
-| 1 | *none* | Backup uses the system file picker, which needs no storage permission. The app has no internet permission at all. |
-| 2 | `POST_NOTIFICATIONS` | Show reminders (Android 13+ asks you once) |
-| 2 | `USE_EXACT_ALARM` | Reminders at the exact time you chose (auto-granted for an app you install yourself) |
-| 2 | `RECEIVE_BOOT_COMPLETED` | Re-create reminders after the phone restarts |
+| `POST_NOTIFICATIONS` | Show reminders | Yes, once when the app opens (Android 13+) |
+| `USE_EXACT_ALARM` | Reminders at the exact minute | No, granted automatically on Android 13+ |
+| `SCHEDULE_EXACT_ALARM` | The same, Android 12 only | No; if denied, reminders may come a few minutes late |
+| `RECEIVE_BOOT_COMPLETED` | Set the reminders again after a restart | No |
+
+The app has no internet permission: nothing ever leaves the phone. Backup uses the system file picker (no storage permission).
 
 ---
 
@@ -77,17 +87,20 @@ They run automatically in every GitHub build. In Android Studio: right-click `ap
 
 ```
 app/src/main/java/com/eversorm/weeklyschedule/
-├── RoutineApp.kt        app start: creates the database once
+├── RoutineApp.kt        app start: creates the shared objects, connects widget and reminders to data changes
 ├── MainActivity.kt      the single window; shows the Compose UI
 ├── data/                storage (Room / SQLite)
 │   ├── Entities.kt        tables: Activity, TemplateSlot (typical week), Session, InitializedWeek
+│   ├── RoutineDatabase.kt database definition, date conversion, migrations
 │   ├── RoutineDao.kt      all database queries
-│   ├── RoutineDatabase.kt database definition + date conversion
 │   ├── DefaultData.kt     activities created on first launch
+│   ├── AppSettings.kt     small settings (notification times)
 │   └── RoutineRepository.kt  the API the rest of the app uses
-├── domain/              pure logic, unit-tested (week dates, progress)
+├── domain/              pure logic, unit-tested (week dates, progress, reminder times, move options)
+├── notify/              alarms (ReminderScheduler), notifications (Notifier), receivers
+├── widget/              home screen widget (Jetpack Glance)
 ├── backup/              JSON export/import
-└── ui/                  screens (Week, Activities, Settings), their ViewModels, theme
+└── ui/                  screens (Week, Activities, Settings), their ViewModels, confetti popup, theme
 app/src/main/AndroidManifest.xml   app components and permissions
 app/src/main/res/                  icon, app name, window theme
 app/schemas/                       database structure history (needed for future migrations — keep it)

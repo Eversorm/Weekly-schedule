@@ -26,3 +26,8 @@ fun formatWeekRange(weekStart: LocalDate): String {
         "${weekStart.format(dayMonth)} – ${end.format(dayMonthYear)}"
     }
 }
+
+private val longDay = DateTimeFormatter.ofPattern("EEEE d MMM", locale)
+
+/** "Wednesday 25 Nov" */
+fun formatLongDay(date: LocalDate): String = date.format(longDay)

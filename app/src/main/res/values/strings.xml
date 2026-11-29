@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Weekly Schedule</string>
+    <string name="widget_description">Weekly goals and today\'s sessions</string>
 </resources>

@@ -1,6 +1,13 @@
 package com.eversorm.weeklyschedule.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.core.content.ContextCompat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +25,7 @@ enum class Screen { Week, Activities, Settings }
  */
 @Composable
 fun AppRoot() {
+    RequestNotificationPermission()
     var screen by rememberSaveable { mutableStateOf(Screen.Week) }
     BackHandler(enabled = screen != Screen.Week) { screen = Screen.Week }
 
@@ -34,3 +42,19 @@ fun AppRoot() {
 /** Shortcut to reach the shared objects in RoutineApp from any screen. */
 @Composable
 fun routineApp(): RoutineApp = LocalContext.current.applicationContext as RoutineApp
+
+/**
+ * Android 13+: notifications need your permission. Asks when the app opens, until you answer
+ * (Android itself stops asking after you decline twice; then use Settings in the app).
+ */
+@Composable
+private fun RequestNotificationPermission() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!granted) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+}

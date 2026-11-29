@@ -27,6 +27,9 @@ abstract class RoutineDao {
     @Query("SELECT * FROM activities ORDER BY id")
     abstract fun observeActivities(): Flow<List<Activity>>
 
+    @Query("SELECT * FROM activities WHERE id = :id")
+    abstract suspend fun getActivity(id: Long): Activity?
+
     @Query("SELECT COUNT(*) FROM activities")
     abstract suspend fun countActivities(): Int
 
@@ -66,6 +69,12 @@ abstract class RoutineDao {
 
     @Query("SELECT * FROM sessions WHERE date BETWEEN :from AND :to ORDER BY date, id")
     abstract fun observeSessions(from: LocalDate, to: LocalDate): Flow<List<Session>>
+
+    @Query("SELECT * FROM sessions WHERE date BETWEEN :from AND :to ORDER BY date, id")
+    abstract suspend fun getSessions(from: LocalDate, to: LocalDate): List<Session>
+
+    @Query("SELECT * FROM sessions WHERE id = :id")
+    abstract suspend fun getSession(id: Long): Session?
 
     @Query("SELECT * FROM sessions WHERE activityId = :activityId AND date = :date AND status = 'PLANNED' LIMIT 1")
     abstract suspend fun findPlanned(activityId: Long, date: LocalDate): Session?
